@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Gehz Games</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #0f0f0f;
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      padding: 20px;
+      color: #00ffcc;
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .game-btn {
+      background: #1f1f1f;
+      border: 2px solid #00ffcc;
+      padding: 30px;
+      cursor: pointer;
+      transition: 0.3s;
+      border-radius: 10px;
+    }
+
+    .game-btn:hover {
+      background: #00ffcc;
+      color: black;
+      transform: scale(1.05);
+    }
+
+    canvas {
+      display: none;
+      margin: auto;
+      background: black;
+    }
+
+    #backBtn {
+      display: none;
+      margin: 15px;
+      padding: 10px 20px;
+      background: red;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🎮 Gehz Games</h1>
+
+<div class="menu">
+  <div class="game-btn" onclick="startGame(1)">Desviar Blocos</div>
+  <div class="game-btn" onclick="startGame(2)">Clicker</div>
+  <div class="game-btn" onclick="startGame(3)">Cobrinha</div>
+  <div class="game-btn" onclick="startGame(4)">Tiro 🔫</div>
+</div>
+  
+<button id="backBtn" onclick="goBack()">Voltar</button>
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+let canvas = document.getElementById("gameCanvas");
+let ctx = canvas.getContext("2d");
+let currentGame = 0;
+
+// MENU
+function startGame(game) {
+  currentGame = game;
+  document.querySelector(".menu").style.display = "none";
+  document.getElementById("backBtn").style.display = "inline-block";
+  canvas.style.display = "block";
+
+  if (game === 1) game1();
+  if (game === 2) game2();
+  if (game === 3) game3();
+}
+
+function goBack() {
+  location.reload();
+}
+
+//////////////////////////////
+// 🎮 JOGO 1 - DESVIAR
+function game1() {
+  let player = { x: 180, y: 550, size: 30 };
+  let blocks = [];
+  let score = 0;
+
+  document.onkeydown = e => {
+    if (e.key === "ArrowLeft") player.x -= 20;
+    if (e.key === "ArrowRight") player.x += 20;
+  };
+
+  function spawn() {
+    blocks.push({
+      x: Math.random() * 370,
+      y: 0,
+      size: 30,
+      speed: 4
+    });
+  }
+
+  setInterval(spawn, 1000);
+
+  function loop() {
+    ctx.clearRect(0, 0, 400, 600);
+
+    ctx.fillStyle = "lime";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    ctx.fillStyle = "red";
+    blocks.forEach((b, i) => {
+      b.y += b.speed;
+      ctx.fillRect(b.x, b.y, b.size, b.size);
+
+      if (
+        player.x < b.x + b.size &&
+        player.x + player.size > b.x &&
+        player.y < b.y + b.size &&
+        player.y + player.size > b.y
+      ) {
+        alert("Game Over! Score: " + score);
+        location.reload();
+      }
+
+      if (b.y > 600) {
+        blocks.splice(i, 1);
+        score++;
+      }
+    });
+
+    ctx.fillStyle = "white";
+    ctx.fillText("Score: " + score, 10, 20);
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+}
+
+//////////////////////////////
+// 🎮 JOGO 2 - CLICKER
+function game2() {
+  canvas.onclick = () => score++;
+
+  let score = 0;
+
+  function loop() {
+    ctx.clearRect(0, 0, 400, 600);
+
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("Clique!", 140, 250);
+    ctx.fillText("Score: " + score, 120, 300);
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+}
+
+//////////////////////////////
+// 🎮 JOGO 3 - COBRINHA
+function game3() {
+  let snake = [{ x: 200, y: 200 }];
+  let dx = 20;
+  let dy = 0;
+  let food = { x: 100, y: 100 };
+
+  document.onkeydown = e => {
+    if (e.key === "ArrowUp") { dx = 0; dy = -20; }
+    if (e.key === "ArrowDown") { dx = 0; dy = 20; }
+    if (e.key === "ArrowLeft") { dx = -20; dy = 0; }
+    if (e.key === "ArrowRight") { dx = 20; dy = 0; }
+  };
+
+  function loop() {
+    ctx.clearRect(0, 0, 400, 600);
+
+    let head = { x: snake[0].x + dx, y: snake[0].y + dy };
+    snake.unshift(head);
+
+    if (head.x === food.x && head.y === food.y) {
+      food.x = Math.floor(Math.random() * 20) * 20;
+      food.y = Math.floor(Math.random() * 20) * 20;
+    } else {
+      snake.pop();
+    }
+
+    ctx.fillStyle = "lime";
+    snake.forEach(s => ctx.fillRect(s.x, s.y, 20, 20));
+
+    ctx.fillStyle = "red";
+    ctx.fillRect(food.x, food.y, 20, 20);
+
+    setTimeout(loop, 100);
+  }
+
+  loop();
+}
+</script>
+
+</body>
+</html>
